@@ -1,0 +1,1048 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Canopy Code | Rainforest Word Puzzle</title>
+
+    <style>
+        /* Website Colors */
+        :root {
+            --forest: #102b23;
+            --deep: #0a1e18;
+            --panel: #17392e;
+            --cream: #f9f4e6;
+            --muted: #bdcfc1;
+            --mint: #a9e0a3;
+            --gold: #e6bd76;
+            --line: #426052;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--deep);
+            color: var(--cream);
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+        }
+
+        a {
+            color: var(--mint);
+            text-underline-offset: 4px;
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+        }
+
+        button:focus-visible,
+        a:focus-visible {
+            outline: 3px solid var(--gold);
+            outline-offset: 4px;
+        }
+
+        button:disabled {
+            cursor: default;
+            opacity: 0.6;
+        }
+
+        /* Header */
+        header {
+            border-bottom: 1px solid var(--line);
+            background:
+                radial-gradient(ellipse at 85% 0%, #406144, transparent 56%),
+                linear-gradient(130deg, #17382c, #0c241d);
+        }
+
+        .wrap {
+            width: min(1100px, 100% - 40px);
+            margin: auto;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 20px 0;
+        }
+
+        .topbar a {
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .brand {
+            font-weight: bold;
+            letter-spacing: 2px;
+            font-size: 13px;
+            color: var(--mint);
+        }
+
+        .intro {
+            padding: 36px 0 42px;
+            max-width: 760px;
+        }
+
+        h1 {
+            font-family: Georgia, serif;
+            font-size: clamp(48px, 8vw, 96px);
+            font-weight: normal;
+            line-height: 1;
+            margin: 0 0 18px;
+        }
+
+        .intro p {
+            max-width: 650px;
+            font-size: 17px;
+            color: var(--muted);
+            margin: 0;
+        }
+
+        /* Page Layout */
+        main {
+            padding: 30px 0 48px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 25px;
+        }
+
+        h2 {
+            font-family: Georgia, serif;
+            font-size: 28px;
+            font-weight: normal;
+            margin: 0 0 14px;
+        }
+
+        /* Game Board */
+        .game {
+            text-align: center;
+        }
+
+        .game-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .game-top h2 {
+            margin: 0;
+            text-align: left;
+        }
+
+        .counter {
+            font-size: 13px;
+            color: var(--gold);
+        }
+
+        .status {
+            min-height: 48px;
+            color: var(--muted);
+            font-size: 15px;
+            margin: 12px 0;
+        }
+
+        .board {
+            display: grid;
+            gap: 7px;
+            max-width: 365px;
+            margin: auto;
+        }
+
+        .guess-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 7px;
+        }
+
+        .tile {
+            aspect-ratio: 1.22;
+            border: 1px solid #4a6758;
+            border-radius: 9px;
+            background: #102b23;
+            display: grid;
+            place-items: center;
+            position: relative;
+            font-size: 26px;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .guess-row.active .tile {
+            border-color: var(--mint);
+        }
+
+        .tile.filled {
+            background: #284b3c;
+        }
+
+        .tile.exact,
+        .key.exact {
+            background: var(--mint);
+            color: #102b23;
+            border-color: var(--mint);
+        }
+
+        .tile.shift,
+        .key.shift {
+            background: var(--gold);
+            color: #332410;
+            border-color: var(--gold);
+        }
+
+        .tile.absent,
+        .key.absent {
+            background: #38453e;
+            color: #e3e8df;
+            border-color: #526057;
+        }
+
+        .tile small {
+            position: absolute;
+            font-size: 10px;
+            bottom: 4px;
+            right: 5px;
+        }
+
+        /* On-Screen Keyboard */
+        .keyboard {
+            margin: 22px auto 0;
+            max-width: 485px;
+        }
+
+        .key-row {
+            display: flex;
+            gap: 4px;
+            justify-content: center;
+            margin: 5px 0;
+        }
+
+        .key {
+            min-width: 0;
+            flex: 1;
+            max-width: 46px;
+            height: 43px;
+            background: #315245;
+            color: var(--cream);
+            border: 1px solid #517060;
+            border-radius: 7px;
+            padding: 0;
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        .key.wide {
+            flex: 1.6;
+            max-width: 78px;
+            font-size: 12px;
+        }
+
+        .key:not(:disabled):hover {
+            filter: brightness(1.16);
+        }
+
+        /* Game Buttons */
+        .actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 22px;
+            flex-wrap: wrap;
+        }
+
+        .action {
+            padding: 9px 16px;
+            border-radius: 50px;
+            color: var(--cream);
+            background: transparent;
+            border: 1px solid #648273;
+            font-size: 14px;
+        }
+
+        .action.primary {
+            background: var(--mint);
+            color: var(--deep);
+            border-color: var(--mint);
+            font-weight: bold;
+        }
+
+        .action:not(:disabled):hover {
+            filter: brightness(1.1);
+        }
+
+        /* Information Panels */
+        .side {
+            display: grid;
+            gap: 18px;
+        }
+
+        .side p {
+            color: var(--muted);
+            font-size: 15px;
+            margin: 8px 0 16px;
+        }
+
+        .legend {
+            list-style: none;
+            margin: 15px 0 0;
+            padding: 0;
+            display: grid;
+            gap: 12px;
+        }
+
+        .legend li {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            font-size: 14px;
+        }
+
+        .swatch {
+            display: grid;
+            place-items: center;
+            font-weight: bold;
+            border-radius: 7px;
+            min-width: 34px;
+            height: 34px;
+        }
+
+        .swatch.exact {
+            background: var(--mint);
+            color: var(--deep);
+        }
+
+        .swatch.shift {
+            background: var(--gold);
+            color: #332410;
+        }
+
+        .swatch.absent {
+            background: #38453e;
+        }
+
+        .fact {
+            background: #223f30;
+            border-left: 4px solid var(--gold);
+        }
+
+        .fact h2 {
+            color: var(--gold);
+        }
+
+        .fact-word {
+            font-weight: bold;
+            color: var(--cream);
+        }
+
+        .conservation a {
+            display: inline-block;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        footer {
+            color: var(--muted);
+            font-size: 13px;
+            border-top: 1px solid var(--line);
+            padding: 20px 0 30px;
+        }
+
+        /* Mobile Layout */
+        @media (max-width: 760px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+
+            .wrap {
+                width: min(100% - 26px, 600px);
+            }
+
+            .intro {
+                padding: 24px 0 30px;
+            }
+
+            .panel {
+                padding: 16px;
+            }
+
+            .tile {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header and Introduction -->
+    <header>
+        <div class="wrap">
+
+            <div class="topbar">
+                <span class="brand">AMAZON • WORD PUZZLE</span>
+                <a href="scratch.html">← Back to Research Page</a>
+            </div>
+
+            <div class="intro">
+                <h1>Canopy Code</h1>
+
+                <p>
+                    I created this game for a friend who loves Paul Rosolie
+                    and is passionate about rainforest conservation.
+                    Inspired by Rosolie's work with Junglekeepers,
+                    Canopy Code is a fun way to learn about the Amazon
+                    rainforest, its wildlife, and the importance of
+                    protecting it.
+                </p>
+            </div>
+
+        </div>
+    </header>
+
+    <main class="wrap">
+
+        <!-- Interactive Game -->
+        <section class="panel game">
+
+            <div class="game-top">
+                <h2>Crack the Code</h2>
+                <span class="counter" id="counter">
+                    6 guesses left
+                </span>
+            </div>
+
+            <p class="status" id="status" role="status">
+                Discover the hidden five-letter rainforest word.
+            </p>
+
+            <div class="board" id="board"></div>
+
+            <div class="keyboard" id="keyboard"></div>
+
+            <div class="actions">
+                <button class="action" id="hint">
+                    Reveal a Clue
+                </button>
+
+                <button class="action primary" id="new">
+                    New Puzzle
+                </button>
+            </div>
+
+        </section>
+
+        <!-- Information Sections -->
+        <aside class="side">
+
+            <!-- Instructions -->
+            <section class="panel">
+                <h2>How to Play</h2>
+
+                <p>
+                    You have six attempts to discover a five-letter
+                    rainforest-related word. Type using your keyboard
+                    or tap the letters, then press Enter.
+                </p>
+
+                <ul class="legend">
+                    <li>
+                        <span class="swatch exact">✓</span>
+                        Right letter, right position
+                    </li>
+
+                    <li>
+                        <span class="swatch shift">↔</span>
+                        Right letter, different position
+                    </li>
+
+                    <li>
+                        <span class="swatch absent">–</span>
+                        Letter not matched
+                    </li>
+                </ul>
+            </section>
+
+            <!-- Rainforest Facts -->
+            <section class="panel fact" aria-live="polite">
+                <h2>From the Forest</h2>
+
+                <p id="fact">
+                    Finish your puzzle to reveal a rainforest fact
+                    connected to the mystery word.
+                </p>
+            </section>
+
+            <!-- Conservation Awareness -->
+            <section class="panel conservation">
+                <h2>Beyond the Game</h2>
+
+                <p>
+                    Paul Rosolie is a conservationist and co-founder
+                    of Junglekeepers. In the Peruvian Amazon,
+                    Junglekeepers works with local and Indigenous
+                    forest rangers to monitor and protect rainforest
+                    habitat.
+                </p>
+
+                <a href="https://www.junglekeepers.org/"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Explore Junglekeepers ↗
+                </a>
+
+                <br>
+
+                <a href="https://www.junglekeepers.org/rangers"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Learn About the Ranger Program ↗
+                </a>
+            </section>
+
+        </aside>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="wrap">
+            An independent student project inspired by rainforest
+            conservation. Not affiliated with Junglekeepers or
+            Paul Rosolie.
+        </div>
+    </footer>
+
+    <script>
+
+        // Rainforest Word Bank
+        // Each word has an associated clue and educational fact.
+
+        const puzzles = [
+            {
+                word: "MACAW",
+                clue: "A colorful rainforest parrot.",
+                fact: "Macaws are part of the diverse bird life found in the Amazon."
+            },
+            {
+                word: "TAPIR",
+                clue: "A large forest mammal with a flexible snout.",
+                fact: "Tapirs eat fruit and help spread seeds throughout the rainforest."
+            },
+            {
+                word: "SLOTH",
+                clue: "A famously slow-moving tree dweller.",
+                fact: "Sloths spend much of their lives in trees, making healthy forest habitat essential."
+            },
+            {
+                word: "RIVER",
+                clue: "A flowing waterway.",
+                fact: "Rivers connect rainforest habitats and support wildlife and human communities."
+            },
+            {
+                word: "VINES",
+                clue: "Climbing plants that grow upward toward the light.",
+                fact: "Woody climbing vines called lianas can grow through rainforest trees."
+            },
+            {
+                word: "FROGS",
+                clue: "Amphibians often heard calling after rain.",
+                fact: "Rainforest frogs depend on moist habitats and are part of complex forest food webs."
+            },
+            {
+                word: "TREES",
+                clue: "Plants that form the forest canopy.",
+                fact: "Rainforest trees provide food and shelter for many other living organisms."
+            },
+            {
+                word: "ROOTS",
+                clue: "Parts of plants that absorb water and anchor them.",
+                fact: "Tree roots help hold soil in place and support forest growth."
+            },
+            {
+                word: "PALMS",
+                clue: "Plants with large, often fan-shaped or featherlike leaves.",
+                fact: "Palms are an important group of tropical forest plants."
+            },
+            {
+                word: "SEEDS",
+                clue: "The beginnings of new plants.",
+                fact: "Many rainforest animals help plants spread by carrying or eating seeds."
+            },
+            {
+                word: "FERNS",
+                clue: "Plants with fronds that reproduce using spores.",
+                fact: "Ferns can grow in moist, shaded parts of the tropical forest."
+            },
+            {
+                word: "OTTER",
+                clue: "A playful-looking aquatic mammal.",
+                fact: "Giant otters live in South American rivers and depend on healthy aquatic ecosystems."
+            },
+            {
+                word: "SNAKE",
+                clue: "A reptile without legs.",
+                fact: "Snakes are predators in rainforest food webs, including the Amazon's anacondas."
+            },
+            {
+                word: "FLORA",
+                clue: "The plant life of a region.",
+                fact: "Protecting rainforest flora helps preserve the habitats that forest animals need."
+            },
+            {
+                word: "FAUNA",
+                clue: "The animal life of a region.",
+                fact: "Conserving connected rainforest habitat helps protect its diverse fauna."
+            },
+            {
+                word: "SHADE",
+                clue: "What the canopy provides by blocking sunlight.",
+                fact: "The rainforest canopy influences the light and temperature experienced by plants below."
+            }
+        ];
+
+        // Game Settings
+
+        const LIMIT = 6;
+
+        const marks = {
+            exact: "✓",
+            shift: "↔",
+            absent: "–"
+        };
+
+        const labels = {
+            exact: "correct position",
+            shift: "different position",
+            absent: "not matched"
+        };
+
+        const priorities = {
+            absent: 1,
+            shift: 2,
+            exact: 3
+        };
+
+        const board = document.getElementById("board");
+        const keyboard = document.getElementById("keyboard");
+        const status = document.getElementById("status");
+        const counter = document.getElementById("counter");
+        const fact = document.getElementById("fact");
+        const hint = document.getElementById("hint");
+        const next = document.getElementById("new");
+
+        let puzzle;
+        let attempts;
+        let typed;
+        let finished;
+        let keyStates;
+        let remaining = [];
+
+        // Check the player's guess against the correct answer.
+        // Correct positions are checked before misplaced letters.
+
+        function scoreGuess(guess, answer) {
+
+            const results = Array(5).fill("absent");
+            const unmatched = answer.split("");
+
+            for (let i = 0; i < 5; i++) {
+
+                if (guess[i] === answer[i]) {
+                    results[i] = "exact";
+                    unmatched[i] = null;
+                }
+            }
+
+            for (let i = 0; i < 5; i++) {
+
+                if (results[i] === "exact") {
+                    continue;
+                }
+
+                const index = unmatched.indexOf(guess[i]);
+
+                if (index !== -1) {
+                    results[i] = "shift";
+                    unmatched[index] = null;
+                }
+            }
+
+            return results;
+        }
+
+        // Create the On-Screen Keyboard
+
+        function buildKeyboard() {
+
+            keyboard.replaceChildren();
+
+            const rows = [
+                "QWERTYUIOP".split(""),
+                "ASDFGHJKL".split(""),
+                ["Enter", ..."ZXCVBNM".split(""), "Backspace"]
+            ];
+
+            rows.forEach(letters => {
+
+                const row = document.createElement("div");
+                row.className = "key-row";
+
+                letters.forEach(letter => {
+
+                    const button = document.createElement("button");
+
+                    button.type = "button";
+                    button.className = "key";
+
+                    if (letter.length > 1) {
+                        button.classList.add("wide");
+                    }
+
+                    button.dataset.key = letter;
+
+                    button.textContent =
+                        letter === "Backspace" ? "⌫" :
+                        letter === "Enter" ? "ENTER" :
+                        letter;
+
+                    button.setAttribute(
+                        "aria-label",
+                        letter === "Backspace"
+                            ? "Delete last letter"
+                            : letter
+                    );
+
+                    button.addEventListener("click", () => {
+                        handleKey(letter);
+                        button.blur();
+                    });
+
+                    row.append(button);
+                });
+
+                keyboard.append(row);
+            });
+        }
+
+        // Display and Update the Game Board
+
+        function render() {
+
+            board.replaceChildren();
+
+            for (let r = 0; r < LIMIT; r++) {
+
+                const row = document.createElement("div");
+                const submitted = attempts[r];
+
+                const active =
+                    r === attempts.length && !finished;
+
+                row.className =
+                    "guess-row" + (active ? " active" : "");
+
+                row.setAttribute("role", "group");
+                row.setAttribute("aria-label", "Attempt " + (r + 1));
+
+                const letters = submitted
+                    ? submitted.word
+                    : active ? typed : "";
+
+                for (let c = 0; c < 5; c++) {
+
+                    const tile = document.createElement("div");
+                    const letter = letters[c] || "";
+
+                    const result = submitted
+                        ? submitted.colors[c]
+                        : "";
+
+                    tile.className =
+                        "tile" +
+                        (letter ? " filled" : "") +
+                        (result ? " " + result : "");
+
+                    tile.textContent = letter;
+
+                    tile.setAttribute(
+                        "aria-label",
+                        letter
+                            ? letter + (result ? ", " + labels[result] : "")
+                            : "Empty"
+                    );
+
+                    if (result) {
+
+                        const symbol = document.createElement("small");
+
+                        symbol.textContent = marks[result];
+                        symbol.setAttribute("aria-hidden", "true");
+
+                        tile.append(symbol);
+                    }
+
+                    row.append(tile);
+                }
+
+                board.append(row);
+            }
+
+            // Update keyboard colors.
+
+            keyboard.querySelectorAll("button").forEach(button => {
+
+                const state = keyStates[button.dataset.key];
+
+                button.classList.remove(
+                    "exact", "shift", "absent"
+                );
+
+                if (state) {
+                    button.classList.add(state);
+                }
+
+                button.disabled = finished;
+            });
+
+            counter.textContent = finished
+                ? "Puzzle Complete"
+                : (LIMIT - attempts.length) + " guesses left";
+
+            hint.disabled =
+                finished || hint.dataset.used === "yes";
+        }
+
+        // Start a New Puzzle
+
+        function beginPuzzle() {
+
+            const previous = puzzle;
+
+            if (!remaining.length) {
+
+                remaining = puzzles.slice();
+
+                for (let i = remaining.length - 1; i > 0; i--) {
+
+                    const j = Math.floor(Math.random() * (i + 1));
+
+                    [remaining[i], remaining[j]] =
+                        [remaining[j], remaining[i]];
+                }
+
+                // Prevent the same puzzle from appearing twice in a row.
+
+                if (remaining[remaining.length - 1] === previous) {
+
+                    [remaining[0], remaining[remaining.length - 1]] =
+                        [remaining[remaining.length - 1], remaining[0]];
+                }
+            }
+
+            puzzle = remaining.pop();
+
+            attempts = [];
+            typed = "";
+            finished = false;
+            keyStates = {};
+
+            hint.dataset.used = "no";
+            hint.textContent = "Reveal a Clue";
+
+            status.textContent =
+                "Discover the hidden five-letter rainforest word.";
+
+            fact.textContent =
+                "Finish your puzzle to reveal a rainforest fact connected to the mystery word.";
+
+            render();
+        }
+
+        // Submit and Evaluate a Guess
+
+        function submitGuess() {
+
+            if (typed.length !== 5) {
+
+                status.textContent =
+                    "Enter five letters before submitting your guess.";
+
+                return;
+            }
+
+            const colors = scoreGuess(typed, puzzle.word);
+
+            attempts.push({
+                word: typed,
+                colors: colors
+            });
+
+            for (let i = 0; i < 5; i++) {
+
+                const letter = typed[i];
+                const result = colors[i];
+
+                if (
+                    !keyStates[letter] ||
+                    priorities[result] > priorities[keyStates[letter]]
+                ) {
+                    keyStates[letter] = result;
+                }
+            }
+
+            const won = typed === puzzle.word;
+
+            typed = "";
+
+            if (won || attempts.length === LIMIT) {
+
+                finished = true;
+
+                if (won) {
+
+                    status.textContent =
+                        "Well done! You found " +
+                        puzzle.word +
+                        " in " +
+                        attempts.length +
+                        (attempts.length === 1 ? " guess." : " guesses.");
+
+                } else {
+
+                    status.textContent =
+                        "The hidden word was " +
+                        puzzle.word +
+                        ". Explore another puzzle!";
+                }
+
+                // Reveal the educational rainforest fact.
+
+                fact.replaceChildren();
+
+                const name = document.createElement("span");
+
+                name.className = "fact-word";
+                name.textContent = puzzle.word + " — ";
+
+                fact.append(name, puzzle.fact);
+
+            } else {
+
+                status.textContent =
+                    "Keep exploring! " +
+                    (LIMIT - attempts.length) +
+                    " attempts remaining.";
+
+                if (hint.dataset.used === "yes") {
+                    status.textContent += " Clue: " + puzzle.clue;
+                }
+            }
+
+            render();
+        }
+
+        // Handle Keyboard Input
+
+        function handleKey(key) {
+
+            if (finished) {
+                return;
+            }
+
+            if (key === "Enter") {
+
+                submitGuess();
+
+            } else if (key === "Backspace") {
+
+                typed = typed.slice(0, -1);
+                render();
+
+            } else if (
+                /^[a-z]$/i.test(key) &&
+                typed.length < 5
+            ) {
+
+                typed += key.toUpperCase();
+                render();
+            }
+        }
+
+        // Reveal Clue Button
+
+        hint.addEventListener("click", () => {
+
+            hint.dataset.used = "yes";
+            hint.textContent = "Clue Revealed";
+
+            status.textContent = "Clue: " + puzzle.clue;
+
+            render();
+        });
+
+        // New Puzzle Button
+
+        next.addEventListener("click", () => {
+
+            beginPuzzle();
+            next.blur();
+        });
+
+        // Allow Players to Use Their Physical Keyboard
+
+        document.addEventListener("keydown", event => {
+
+            if (
+                event.ctrlKey ||
+                event.metaKey ||
+                event.altKey ||
+                event.isComposing
+            ) {
+                return;
+            }
+
+            if (
+                event.target.closest("a, button") &&
+                event.key === "Enter"
+            ) {
+                return;
+            }
+
+            const key = event.key;
+
+            if (
+                /^[a-z]$/i.test(key) ||
+                key === "Enter" ||
+                key === "Backspace"
+            ) {
+
+                event.preventDefault();
+                handleKey(key);
+            }
+        });
+
+        // Initialize the Game
+
+        buildKeyboard();
+        beginPuzzle();
+
+    </script>
+
+</body>
+</html>
